@@ -1,0 +1,3455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Employer Portal — Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Font Awesome 5 — same major version as Summit.UI.AdminPortal Site.Master / MVC layouts (v5.15.x) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" crossorigin="anonymous" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+      --font-body: "Inter", system-ui, -apple-system, sans-serif;
+      /* Sage + cream (reference-inspired; no sidebar — all controls in top taskbar) */
+      --header-surface: #ffffff;
+      --header-surface-2: #faf9f6;
+      --header-border: #e8e4dc;
+      --header-text: #1c1917;
+      --header-muted: #78716c;
+      --sage: #5f8575;
+      --sage-dark: #3d5c52;
+      --sage-soft: #e8f0ec;
+      --cream: #f5f3ef;
+      --nav-bg: transparent;
+      --bg-page: #f5f3ef;
+      --bg-page-dot: radial-gradient(circle at center, rgba(95, 133, 117, 0.06) 0.5px, transparent 0.6px);
+      --card: #ffffff;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: rgba(148, 163, 184, 0.35);
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 28px rgba(15, 23, 42, 0.06);
+      --shadow-hover: 0 4px 12px rgba(15, 23, 42, 0.08), 0 20px 48px rgba(15, 23, 42, 0.1);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --gradient-1: linear-gradient(145deg, #7faf9a 0%, #5f8575 48%, #3d5c52 100%);
+      --gradient-2: linear-gradient(145deg, #8fbcb5 0%, #5f8575 50%, #4a7369 100%);
+      --gradient-3: linear-gradient(145deg, #e8b86d 0%, #d4a05a 50%, #b8893d 100%);
+      --gradient-4: linear-gradient(145deg, #a8c9bf 0%, #7faf9a 50%, #5f8575 100%);
+      --gradient-5: linear-gradient(145deg, #c4d9d0 0%, #8fbcb5 55%, #5f8575 100%);
+      --brand: var(--sage-dark);
+      --brand-soft: var(--sage-soft);
+      --ok: #059669;
+      --warn: #d97706;
+      --danger: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      background-color: var(--bg-page);
+      background-image: var(--bg-page-dot);
+      background-size: 20px 20px;
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    a {
+      color: var(--sage-dark);
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    a:hover {
+      color: var(--sage);
+      text-decoration: underline;
+    }
+
+    /* —— Single top taskbar (no sidebar) —— */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      overflow: visible;
+      background: linear-gradient(180deg, var(--header-surface) 0%, var(--header-surface-2) 100%);
+      border-bottom: 1px solid var(--header-border);
+      box-shadow: 0 4px 32px rgba(28, 25, 23, 0.06);
+    }
+
+    .app-header::after {
+      content: "";
+      display: block;
+      height: 2px;
+      background: linear-gradient(90deg, transparent 0%, rgba(95, 133, 117, 0.45) 50%, transparent 100%);
+    }
+
+    .header-taskbar {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 18px 24px 14px;
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      align-items: center;
+      gap: 16px 20px;
+    }
+
+    @media (max-width: 900px) {
+      .header-taskbar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .taskbar-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 52px;
+      height: 52px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #c4e8d4 0%, #7faf9a 45%, #5f8575 100%);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      box-shadow: 0 6px 20px rgba(95, 133, 117, 0.28);
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+      line-height: 0;
+      text-decoration: none;
+    }
+
+    .brand-logo:hover {
+      text-decoration: none;
+      opacity: 0.92;
+    }
+
+    .brand-logo svg {
+      height: 36px;
+      width: auto;
+      max-width: min(200px, 42vw);
+      display: block;
+      border-radius: 6px;
+    }
+
+    .welcome-text {
+      min-width: 0;
+    }
+
+    .welcome-text .hello {
+      margin: 0 0 4px;
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--header-text);
+    }
+
+    .welcome-text .tagline {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--header-muted);
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 768px) {
+      .welcome-text .tagline {
+        white-space: normal;
+      }
+    }
+
+    .taskbar-search {
+      justify-self: center;
+      width: 100%;
+      max-width: 280px;
+    }
+
+    .search-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: var(--cream);
+      border: 1px solid var(--header-border);
+      color: var(--header-muted);
+      font-size: 0.875rem;
+    }
+
+    .search-pill input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      font: inherit;
+      color: var(--header-text);
+      outline: none;
+    }
+
+    .search-pill .fas {
+      color: #292524;
+      opacity: 0.75;
+    }
+
+    .taskbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      justify-self: end;
+    }
+
+    .icon-btn {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--header-border);
+      background: #ffffff;
+      color: #44403c;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease, transform 0.18s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 2px 8px rgba(28, 25, 23, 0.05);
+    }
+
+    .icon-btn:hover {
+      background: var(--sage-soft);
+      border-color: rgba(95, 133, 117, 0.35);
+      color: var(--sage-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(95, 133, 117, 0.12);
+    }
+
+    /* Notification bell — alert state + dropdown */
+    .notification-wrap {
+      position: relative;
+      z-index: 110;
+    }
+
+    .icon-btn--alert {
+      position: relative;
+      color: var(--sage-dark);
+      border-color: rgba(220, 100, 80, 0.45);
+      background: linear-gradient(180deg, #fff5f3 0%, #ffffff 100%);
+      box-shadow: 0 0 0 1px rgba(220, 100, 80, 0.12), 0 2px 8px rgba(180, 60, 50, 0.08);
+    }
+
+    .icon-btn--alert::after {
+      content: "";
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #e11d48;
+      box-shadow: 0 0 0 2px #ffffff;
+      animation: alert-pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes alert-pulse {
+      0%,
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+      50% {
+        transform: scale(1.15);
+        opacity: 0.9;
+      }
+    }
+
+    .icon-btn__badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      z-index: 2;
+      min-width: 1.25rem;
+      height: 1.25rem;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #e11d48;
+      color: #fff;
+      font-family: var(--font-display);
+      font-size: 0.65rem;
+      font-weight: 800;
+      line-height: 1.25rem;
+      text-align: center;
+      box-shadow: 0 0 0 2px #ffffff;
+    }
+
+    .notification-panel {
+      display: none;
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      width: min(100vw - 32px, 360px);
+      max-height: min(70vh, 400px);
+      overflow: hidden;
+      background: #ffffff;
+      border: 1px solid var(--header-border);
+      border-radius: var(--radius);
+      box-shadow: 0 12px 40px rgba(28, 25, 23, 0.14);
+      z-index: 200;
+      flex-direction: column;
+    }
+
+    .notification-wrap.is-open .notification-panel {
+      display: flex;
+    }
+
+    .notification-panel__head {
+      padding: 14px 16px;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.9375rem;
+      border-bottom: 1px solid var(--header-border);
+      background: linear-gradient(180deg, #faf9f6 0%, #ffffff 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .notification-panel__list {
+      overflow-y: auto;
+      padding: 8px 0;
+      margin: 0;
+      list-style: none;
+    }
+
+    .notification-item {
+      padding: 12px 16px;
+      border-bottom: 1px solid #f5f5f4;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .notification-item:hover {
+      background: var(--sage-soft);
+    }
+
+    .notification-item:last-child {
+      border-bottom: none;
+    }
+
+    .notification-item__title {
+      font-weight: 700;
+      font-size: 0.875rem;
+      color: var(--header-text);
+      margin: 0 0 4px;
+    }
+
+    .notification-item__meta {
+      font-size: 0.75rem;
+      color: var(--header-muted);
+      margin: 0;
+    }
+
+    .notification-item--unread .notification-item__title {
+      color: var(--sage-dark);
+    }
+
+    .notification-panel__foot {
+      padding: 10px 16px;
+      border-top: 1px solid var(--header-border);
+      font-size: 0.8125rem;
+      text-align: center;
+    }
+
+    .notification-panel__foot a {
+      font-weight: 600;
+    }
+
+    /* Organization profile — user icon dropdown */
+    .org-profile-wrap {
+      position: relative;
+      z-index: 110;
+    }
+
+    .org-detail-panel {
+      display: none;
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      width: min(100vw - 32px, 380px);
+      max-height: min(75vh, 480px);
+      overflow: hidden;
+      flex-direction: column;
+      background: #ffffff;
+      border: 1px solid var(--header-border);
+      border-radius: var(--radius);
+      box-shadow: 0 12px 40px rgba(28, 25, 23, 0.14);
+      z-index: 200;
+    }
+
+    .org-profile-wrap.is-open .org-detail-panel {
+      display: flex;
+    }
+
+    .org-detail-panel__head {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--header-border);
+      background: linear-gradient(180deg, #f0faf4 0%, #ffffff 100%);
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .org-detail-panel__avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #c4e8d4 0%, #5f8575 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(95, 133, 117, 0.25);
+    }
+
+    .org-detail-panel__title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+      color: var(--header-text);
+      line-height: 1.25;
+    }
+
+    .org-detail-panel__subtitle {
+      margin: 4px 0 0;
+      font-size: 0.8125rem;
+      color: var(--header-muted);
+    }
+
+    .org-detail-panel__body {
+      overflow-y: auto;
+      padding: 14px 18px 18px;
+    }
+
+    .org-detail-section {
+      margin-bottom: 16px;
+    }
+
+    .org-detail-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .org-detail-section h4 {
+      margin: 0 0 10px;
+      font-family: var(--font-display);
+      font-size: 0.6875rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--header-muted);
+    }
+
+    .org-detail-dl {
+      margin: 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .org-detail-dl div {
+      display: grid;
+      grid-template-columns: 118px 1fr;
+      gap: 10px 12px;
+      font-size: 0.8125rem;
+      line-height: 1.45;
+    }
+
+    .org-detail-dl dt {
+      margin: 0;
+      color: var(--header-muted);
+      font-weight: 600;
+    }
+
+    .org-detail-dl dd {
+      margin: 0;
+      color: var(--header-text);
+      font-weight: 500;
+    }
+
+    .org-detail-panel__foot {
+      padding: 12px 18px;
+      border-top: 1px solid var(--header-border);
+      font-size: 0.8125rem;
+      text-align: center;
+      background: #fafaf9;
+    }
+
+    .org-detail-panel__actions {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--header-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .org-detail-panel__logout {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid #fecaca;
+      background: #fff5f5;
+      color: #b91c1c;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    .org-detail-panel__logout:hover {
+      background: #fee2e2;
+      color: #991b1b;
+      text-decoration: none;
+    }
+
+    @media (max-width: 400px) {
+      .org-detail-dl div {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Primary navigation — horizontal top task row (replaces any sidebar) */
+    .top-nav {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 4px 24px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      border-top: 1px solid rgba(232, 228, 220, 0.9);
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-family: var(--font-display);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: #57534e;
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid transparent;
+      text-decoration: none;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+    }
+
+    .nav-pill .fas {
+      font-size: 0.95rem;
+      opacity: 0.9;
+    }
+
+    .nav-pill:hover {
+      background: #ffffff;
+      border-color: var(--header-border);
+      color: var(--header-text);
+      text-decoration: none;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px rgba(28, 25, 23, 0.06);
+    }
+
+    .nav-pill.active {
+      background: linear-gradient(145deg, #7faf9a 0%, #5f8575 100%);
+      color: #ffffff;
+      border-color: rgba(95, 133, 117, 0.5);
+      box-shadow: 0 6px 20px rgba(95, 133, 117, 0.28);
+    }
+
+    .nav-pill.active .fas {
+      opacity: 1;
+    }
+
+    /* Reports sub-navigation (when Reports primary item is selected) */
+    .reports-subnav-wrap {
+      border-top: 1px solid rgba(232, 228, 220, 0.9);
+      background: linear-gradient(180deg, var(--header-surface-2) 0%, var(--header-surface) 100%);
+    }
+
+    .reports-subnav-wrap[hidden] {
+      display: none !important;
+    }
+
+    .reports-subnav {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 10px 24px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .reports-subnav__tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-family: var(--font-display);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: var(--header-text);
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--header-border);
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .reports-subnav__tab:hover {
+      border-color: rgba(95, 133, 117, 0.35);
+      color: var(--sage-dark);
+    }
+
+    .reports-subnav__tab.is-active {
+      background: linear-gradient(145deg, #7faf9a 0%, #5f8575 100%);
+      color: #fff;
+      border-color: rgba(95, 133, 117, 0.55);
+      box-shadow: 0 4px 14px rgba(95, 133, 117, 0.22);
+    }
+
+    .reports-subnav__tab.is-active .fas {
+      opacity: 1;
+    }
+
+    .reports-subnav__tab .fas {
+      font-size: 0.9rem;
+      opacity: 0.85;
+    }
+
+    .ondemand-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .ondemand-card .card-bd {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 120px;
+    }
+
+    .ondemand-card .ondemand-actions {
+      margin-top: auto;
+      padding-top: 4px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .participants-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 22px;
+    }
+
+    .participants-toolbar__select {
+      flex: 0 1 min(280px, 100%);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      font: inherit;
+      color: var(--text);
+      background: var(--card);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .participants-toolbar .search-pill {
+      flex: 1 1 240px;
+      min-width: 0;
+    }
+
+    #view-participants table.participants-grid-table {
+      table-layout: fixed;
+      width: 100%;
+    }
+
+    #view-participants table.participants-grid-table thead th {
+      vertical-align: middle;
+      padding: 12px 14px;
+      background: rgba(248, 250, 252, 0.98);
+      border-bottom: 1px solid var(--border);
+    }
+
+    #view-participants table.participants-grid-table tbody td {
+      vertical-align: middle;
+      padding: 11px 14px;
+      border-bottom: 1px solid #e8ecf1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #view-participants table.participants-grid-table th:nth-child(1),
+    #view-participants table.participants-grid-table td:nth-child(1) {
+      width: 18%;
+      padding-left: 18px;
+    }
+
+    #view-participants table.participants-grid-table th:nth-child(4),
+    #view-participants table.participants-grid-table td:nth-child(4) {
+      width: 12%;
+    }
+
+    #view-participants table.participants-grid-table th:nth-child(6),
+    #view-participants table.participants-grid-table td:nth-child(6) {
+      padding-right: 18px;
+      text-align: right;
+      width: 12%;
+    }
+
+    #view-participants table.participants-grid-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* —— Main —— */
+    main {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 32px 24px 56px;
+    }
+
+    .page-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+
+    .page-eyebrow {
+      display: inline-block;
+      font-family: var(--font-display);
+      font-size: 0.6875rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--sage-dark);
+      margin-bottom: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #f0faf4 0%, #e8f0ec 100%);
+      border: 1px solid rgba(95, 133, 117, 0.25);
+    }
+
+    .page-head h1 {
+      margin: 0 0 8px;
+      font-family: var(--font-display);
+      font-size: clamp(1.45rem, 2.5vw, 1.85rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.15;
+      color: var(--text);
+    }
+
+    .page-head .sub {
+      margin: 0;
+      max-width: 52ch;
+      color: var(--text-muted);
+      font-size: 0.9375rem;
+      line-height: 1.5;
+    }
+
+    .widget-add {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 18px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.8125rem;
+      letter-spacing: 0.02em;
+      color: var(--text);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      box-shadow: var(--shadow-sm), 0 0 0 1px rgba(255, 255, 255, 0.8) inset;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .widget-add:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+      border-color: rgba(95, 133, 117, 0.4);
+    }
+
+    /* KPI gradient tiles */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .kpi {
+      border-radius: var(--radius);
+      padding: 20px 20px 18px;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      min-height: 138px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow:
+        0 4px 20px rgba(15, 23, 42, 0.12),
+        0 0 0 1px rgba(0, 0, 0, 0.1) inset,
+        0 1px 0 rgba(255, 255, 255, 0.35) inset;
+    }
+
+    .kpi::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(125deg, rgba(255, 255, 255, 0.22) 0%, transparent 42%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .kpi::after {
+      content: "";
+      position: absolute;
+      right: -25%;
+      top: -45%;
+      width: 160px;
+      height: 160px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.22) 0%, transparent 68%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .kpi:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 255, 255, 0.42);
+      box-shadow:
+        0 12px 40px rgba(15, 23, 42, 0.16),
+        0 0 0 1px rgba(0, 0, 0, 0.08) inset,
+        0 1px 0 rgba(255, 255, 255, 0.42) inset;
+    }
+
+    .kpi.g1 { background: var(--gradient-1); }
+    .kpi.g2 { background: var(--gradient-2); }
+    .kpi.g3 { background: var(--gradient-3); }
+    .kpi.g4 { background: var(--gradient-4); }
+
+    /* Attention KPI — warm amber, glow, pulse (motion-safe) */
+    .kpi.g5 {
+      background: linear-gradient(145deg, #fcd34d 0%, #f59e0b 42%, #c2410c 100%);
+      border: 2px solid rgba(253, 230, 138, 0.95);
+      box-shadow:
+        0 0 0 1px rgba(154, 52, 18, 0.22),
+        0 4px 22px rgba(217, 119, 6, 0.42),
+        0 0 32px rgba(245, 158, 11, 0.28),
+        0 0 0 1px rgba(0, 0, 0, 0.1) inset,
+        0 1px 0 rgba(255, 255, 255, 0.42) inset;
+    }
+
+    .kpi.g5::before {
+      background: linear-gradient(125deg, rgba(255, 255, 255, 0.3) 0%, transparent 42%);
+    }
+
+    .kpi.g5 .kpi-icon {
+      background: rgba(127, 29, 29, 0.22);
+      border-color: rgba(255, 255, 255, 0.55);
+      box-shadow:
+        0 1px 3px rgba(127, 29, 29, 0.25) inset,
+        0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .kpi.g5:hover {
+      border-color: #fffbeb;
+      box-shadow:
+        0 0 0 1px rgba(154, 52, 18, 0.18),
+        0 14px 44px rgba(217, 119, 6, 0.52),
+        0 0 44px rgba(245, 158, 11, 0.38),
+        0 0 0 1px rgba(0, 0, 0, 0.08) inset,
+        0 1px 0 rgba(255, 255, 255, 0.48) inset;
+    }
+
+    @keyframes kpi-attention-pulse {
+      0%,
+      100% {
+        box-shadow:
+          0 0 0 1px rgba(154, 52, 18, 0.22),
+          0 4px 22px rgba(217, 119, 6, 0.42),
+          0 0 32px rgba(245, 158, 11, 0.28),
+          0 0 0 1px rgba(0, 0, 0, 0.1) inset,
+          0 1px 0 rgba(255, 255, 255, 0.42) inset;
+      }
+
+      50% {
+        box-shadow:
+          0 0 0 1px rgba(154, 52, 18, 0.28),
+          0 7px 30px rgba(217, 119, 6, 0.52),
+          0 0 46px rgba(245, 158, 11, 0.4),
+          0 0 0 1px rgba(0, 0, 0, 0.1) inset,
+          0 1px 0 rgba(255, 255, 255, 0.42) inset;
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .kpi.g5:not(:hover) {
+        animation: kpi-attention-pulse 2.75s ease-in-out infinite;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .kpi.g5 {
+        animation: none;
+      }
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      position: relative;
+      z-index: 1;
+      min-width: 0;
+    }
+
+    .kpi-icon {
+      flex-shrink: 0;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 1.05rem;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.08) inset,
+        0 1px 0 rgba(255, 255, 255, 0.25);
+      color: #fff;
+    }
+
+    .kpi-label,
+    .kpi-value,
+    .kpi-foot {
+      position: relative;
+      z-index: 1;
+    }
+
+    .kpi-label {
+      flex: 1;
+      min-width: 0;
+      padding-top: 3px;
+      font-family: var(--font-display);
+      font-size: 0.6875rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.95;
+      line-height: 1.35;
+    }
+
+    .kpi-value {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.12);
+      margin-top: 2px;
+    }
+
+    .kpi-foot {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      opacity: 0.93;
+      line-height: 1.4;
+    }
+
+    .kpi-foot .up { color: #d1fae5; }
+    .kpi-foot .down { color: #fecaca; }
+
+    /* Division, location, union — dashboard context */
+    .org-dlu-section {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .org-dlu-section .card-hd i.fas {
+      margin-right: 10px;
+      opacity: 0.88;
+      color: var(--sage-dark);
+    }
+
+    .dash-info-dl {
+      margin: 0;
+      display: grid;
+      gap: 14px;
+    }
+
+    .dash-info-dl > div {
+      display: grid;
+      grid-template-columns: minmax(100px, 38%) 1fr;
+      gap: 8px 14px;
+      align-items: start;
+      font-size: 0.875rem;
+      line-height: 1.45;
+    }
+
+    .dash-info-dl dt {
+      margin: 0;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .dash-info-dl dd {
+      margin: 0;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .dash-multi-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+
+    .dash-multi-list li {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #fafcfd;
+    }
+
+    .dash-multi-name {
+      margin: 0 0 4px;
+      font-weight: 700;
+      color: var(--text);
+      font-size: 0.875rem;
+    }
+
+    .dash-multi-meta {
+      margin: 0;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 380px) {
+      .dash-info-dl > div {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Quick links */
+    .quick-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: box-shadow 0.22s ease, transform 0.2s ease;
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-hover);
+      transform: translateY(-2px);
+    }
+
+    .card-hd {
+      padding: 15px 20px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: -0.02em;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(180deg, #fafbfd 0%, #ffffff 100%);
+    }
+
+    .card-hd.blue {
+      background: linear-gradient(115deg, #5f8575 0%, #4a7369 48%, #3d5c52 100%);
+      color: #fff;
+      border-bottom: none;
+      box-shadow: 0 4px 16px rgba(61, 92, 82, 0.22);
+    }
+
+    .widget-tools {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+
+    .widget-tools .badge {
+      min-height: 24px;
+      display: inline-flex;
+      align-items: center;
+      line-height: 1;
+      padding: 0 11px;
+      margin: 0;
+    }
+
+    .widget-tool-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 0.72rem;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .widget-tool-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.75);
+      transform: translateY(-1px);
+    }
+
+    .widget-tool-btn:focus-visible {
+      outline: 2px solid #ffffff;
+      outline-offset: 2px;
+    }
+
+    .card-hd:not(.blue) .widget-tool-btn {
+      border-color: rgba(95, 133, 117, 0.35);
+      background: #ffffff;
+      color: var(--sage-dark);
+    }
+
+    .card-hd:not(.blue) .widget-tool-btn:hover {
+      border-color: rgba(95, 133, 117, 0.55);
+      background: var(--sage-soft);
+      color: var(--sage-dark);
+    }
+
+    .kpi-close-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 3;
+      border-color: rgba(255, 255, 255, 0.72);
+      background: rgba(15, 23, 42, 0.12);
+      color: #fff;
+    }
+
+    .kpi-close-btn:hover {
+      background: rgba(15, 23, 42, 0.2);
+      border-color: rgba(255, 255, 255, 0.9);
+    }
+
+    .card-hd__title {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      line-height: 1.2;
+    }
+
+    .card-hd__title i.fas {
+      margin-right: 0 !important;
+    }
+
+    .info-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.38);
+    }
+
+    .info-modal[hidden] {
+      display: none !important;
+    }
+
+    .info-modal__dialog {
+      width: min(100%, 520px);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: #fff;
+      box-shadow: 0 18px 48px rgba(15, 23, 42, 0.3);
+      overflow: hidden;
+    }
+
+    .info-modal__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-display);
+      font-weight: 700;
+    }
+
+    .info-modal__close {
+      border: none;
+      background: transparent;
+      font-size: 1.1rem;
+      line-height: 1;
+      cursor: pointer;
+      color: var(--text-muted);
+      padding: 2px 4px;
+    }
+
+    .info-modal__body {
+      padding: 14px 16px;
+      color: var(--text);
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+
+    .info-modal__foot {
+      padding: 12px 16px 16px;
+    }
+
+    .info-modal__btn {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(95, 133, 117, 0.5);
+      background: linear-gradient(145deg, #7faf9a 0%, #5f8575 100%);
+      color: #fff;
+      font-family: var(--font-display);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .badge {
+      font-family: var(--font-display);
+      font-size: 0.625rem;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .badge.live { background: rgba(209, 250, 229, 0.95); color: #047857; }
+    .badge.warn { background: rgba(254, 243, 199, 0.95); color: #b45309; }
+    .badge.action { background: rgba(254, 226, 226, 0.95); color: #b91c1c; }
+
+    .card-hd.blue .badge {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+
+    .card-bd {
+      padding: 18px 20px;
+    }
+
+    table.simple {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    table.simple th {
+      text-align: left;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 10px 12px 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    table.simple td {
+      padding: 12px 12px 12px 0;
+      border-bottom: 1px solid #f1f5f9;
+      transition: background 0.12s ease;
+    }
+
+    table.simple tbody tr:hover td {
+      background: rgba(248, 250, 252, 0.85);
+    }
+
+    /* Report Repository — column alignment & header/body rhythm */
+    #reports-panel-repository table.reports-repo-table {
+      table-layout: fixed;
+      width: 100%;
+    }
+
+    #reports-panel-repository table.reports-repo-table thead th {
+      vertical-align: middle;
+      padding: 14px 16px;
+      background: rgba(248, 250, 252, 0.98);
+      border-bottom: 1px solid var(--border);
+    }
+
+    #reports-panel-repository table.reports-repo-table tbody td {
+      vertical-align: middle;
+      padding: 12px 16px;
+      border-bottom: 1px solid #e8ecf1;
+    }
+
+    #reports-panel-repository table.reports-repo-table th:nth-child(1),
+    #reports-panel-repository table.reports-repo-table td:nth-child(1) {
+      width: 38%;
+      padding-left: 20px;
+    }
+
+    #reports-panel-repository table.reports-repo-table th:nth-child(2),
+    #reports-panel-repository table.reports-repo-table td:nth-child(2) {
+      width: 22%;
+    }
+
+    #reports-panel-repository table.reports-repo-table th:nth-child(3),
+    #reports-panel-repository table.reports-repo-table td:nth-child(3) {
+      width: 18%;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #reports-panel-repository table.reports-repo-table th:nth-child(4),
+    #reports-panel-repository table.reports-repo-table td:nth-child(4) {
+      width: 22%;
+      padding-right: 20px;
+      text-align: right;
+    }
+
+    #reports-panel-repository table.reports-repo-table td:nth-child(4) button {
+      margin-left: auto;
+      display: inline-block;
+      padding: 6px 12px;
+      font-size: 0.8125rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #f1f5f9;
+      color: var(--text-muted);
+      cursor: not-allowed;
+    }
+
+    #reports-panel-repository table.reports-repo-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Premium billing data grid */
+    .table-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table.pb-table {
+      min-width: 920px;
+      font-size: 0.8125rem;
+    }
+
+    table.simple.pb-table th,
+    table.simple.pb-table td {
+      padding: 11px 12px;
+      vertical-align: middle;
+    }
+
+    table.pb-table thead th {
+      background: rgba(248, 250, 249, 0.95);
+      white-space: nowrap;
+    }
+
+    /* Headers match column content alignment */
+    table.pb-table th.t-num,
+    table.pb-table td.t-num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.pb-table th.t-num {
+      font-weight: 600;
+    }
+
+    table.pb-table td.t-num {
+      white-space: nowrap;
+    }
+
+    table.pb-table th.t-status,
+    table.pb-table td.t-status {
+      text-align: center;
+      width: 112px;
+    }
+
+    table.pb-table th:not(.t-num):not(.t-status) {
+      text-align: left;
+    }
+
+    table.pb-table td:not(.t-num):not(.t-status) {
+      text-align: left;
+    }
+
+    table.pb-table th.t-date,
+    table.pb-table td.t-date {
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: var(--font-display);
+      font-size: 0.625rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+
+    .status-ok {
+      background: rgba(232, 240, 236, 0.95);
+      color: var(--sage-dark);
+      border: 1px solid rgba(95, 133, 117, 0.35);
+    }
+
+    .status-warn {
+      background: rgba(254, 243, 199, 0.95);
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+
+    .status-danger {
+      background: rgba(254, 226, 226, 0.95);
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+
+    .status-muted {
+      background: rgba(245, 245, 244, 0.95);
+      color: #57534e;
+      border: 1px solid var(--border);
+    }
+
+    /* Widget grid */
+    .widgets {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .w-span-4 { grid-column: span 4; }
+    .w-span-6 { grid-column: span 6; }
+    .w-span-8 { grid-column: span 8; }
+    .w-span-12 { grid-column: span 12; }
+
+    @media (max-width: 1100px) {
+      .w-span-4,
+      .w-span-6,
+      .w-span-8 {
+        grid-column: span 12;
+      }
+    }
+
+    .mini-stat {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .mini-stat:last-child {
+      border-bottom: none;
+    }
+
+    .mini-ico {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      font-size: 0.95rem;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+    }
+
+    .mini-ico.i1 { background: linear-gradient(145deg, #7faf9a, #5f8575); }
+    .mini-ico.i2 { background: linear-gradient(145deg, #8fbcb5, #5f8575); }
+    .mini-ico.i3 { background: linear-gradient(145deg, #e8b86d, #c49a4a); }
+
+    .progress-bar {
+      height: 9px;
+      background: #e8ecf1;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 7px;
+    }
+
+    .progress-bar > span {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #8fbcb5, #5f8575);
+      box-shadow: 0 0 12px rgba(95, 133, 117, 0.25);
+    }
+
+    .quick-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+    }
+
+    .qa-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .qa-btn:hover {
+      background: linear-gradient(180deg, #f0faf4 0%, #e8f0ec 100%);
+      border-color: rgba(95, 133, 117, 0.4);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(95, 133, 117, 0.12);
+    }
+
+    /* Charts */
+    .chart-wrap {
+      position: relative;
+      height: 220px;
+      margin-top: 8px;
+    }
+
+    .chart-wrap.coverage-donut {
+      height: 170px;
+      margin-top: 6px;
+    }
+
+    .chart-wrap.coverage-bars {
+      height: 190px;
+      margin-top: 8px;
+    }
+
+    .coverage-subtitle {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 0.6875rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .chart-wrap.tall {
+      height: 280px;
+    }
+
+    .chart-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-display);
+      font-size: 1.0625rem;
+      font-weight: 800;
+      margin: 36px 0 18px;
+      letter-spacing: -0.03em;
+      color: var(--text);
+    }
+
+    .section-title::before {
+      content: "";
+      width: 4px;
+      height: 1.35em;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #7faf9a 0%, #5f8575 55%, #3d5c52 100%);
+      flex-shrink: 0;
+    }
+
+    /* Timeline */
+    .timeline {
+      position: relative;
+      padding-left: 20px;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: 6px;
+      bottom: 6px;
+      width: 2px;
+      background: #e2e8f0;
+    }
+
+    .tl-item {
+      position: relative;
+      padding-bottom: 18px;
+    }
+
+    .tl-item::before {
+      content: "";
+      position: absolute;
+      left: -18px;
+      top: 4px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 2px #e2e8f0;
+    }
+
+    .tl-item.done::before {
+      background: var(--ok);
+      box-shadow: 0 0 0 2px #bbf7d0;
+    }
+
+    .tl-item.warn::before {
+      background: var(--warn);
+      box-shadow: 0 0 0 2px #fde68a;
+    }
+
+    .tl-title {
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+
+    .tl-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Lists */
+    .link-list a {
+      display: block;
+      padding: 11px 0;
+      font-weight: 600;
+      font-size: 0.875rem;
+      border-bottom: 1px solid #f1f5f9;
+      border-radius: 6px;
+      margin: 0 -4px;
+      padding-left: 8px;
+      padding-right: 8px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .link-list a:hover {
+      background: var(--sage-soft);
+      text-decoration: none;
+      color: var(--sage-dark);
+    }
+
+    .link-list a:last-child {
+      border-bottom: none;
+    }
+
+    footer.mock-foot {
+      text-align: center;
+      padding: 32px 24px 40px;
+      color: var(--text-muted);
+      font-size: 0.8125rem;
+      border-top: 1px solid var(--border);
+      margin-top: 16px;
+      background: linear-gradient(180deg, transparent 0%, rgba(248, 250, 252, 0.9) 100%);
+    }
+
+    @media (max-width: 768px) {
+      .top-nav {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+        padding-bottom: 14px;
+        gap: 8px;
+      }
+
+      .nav-pill {
+        flex-shrink: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-taskbar">
+      <div class="taskbar-left">
+        <a class="brand-logo" href="#" aria-label="datapath home">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 44" role="img" aria-labelledby="datapathLogoTitle" width="160" height="36">
+            <title id="datapathLogoTitle">datapath.</title>
+            <rect width="200" height="44" rx="6" fill="var(--sage)"/>
+            <circle cx="22" cy="22" r="12" fill="none" stroke="#ffffff" stroke-width="2"/>
+            <path fill="#ffffff" d="M18 26 L22 16 L29 26 Z" transform="rotate(35 22 22)"/>
+            <text x="44" y="29" fill="#ffffff" font-family="system-ui,Segoe UI,sans-serif" font-size="17" font-weight="600">datapath.</text>
+          </svg>
+        </a>
+        <div class="welcome-text">
+          <p class="hello">Hello, Jordan! | Summit Sample Employers LLC</p>
+          <p class="tagline">Explore enrollment activity, billing, imports, and reporting for your organization.</p>
+        </div>
+      </div>
+      <div class="taskbar-search">
+        <label class="search-pill" aria-label="Search">
+          <i class="fas fa-search" aria-hidden="true"></i>
+          <input type="search" placeholder="Search participants, reports…" autocomplete="off" />
+        </label>
+      </div>
+      <div class="taskbar-actions">
+        <div class="notification-wrap" id="notificationWrap">
+          <button type="button" class="icon-btn icon-btn--alert" id="btnNotifications" title="Notifications — 3 new" aria-expanded="false" aria-controls="notificationPanel" aria-haspopup="true">
+            <span class="icon-btn__badge" aria-hidden="true">3</span>
+            <i class="fas fa-bell" aria-hidden="true"></i>
+          </button>
+          <div class="notification-panel" id="notificationPanel" role="region" aria-label="Notifications" aria-hidden="true">
+            <div class="notification-panel__head">
+              <span>Notifications</span>
+              <span style="font-size:0.75rem;font-weight:600;color:var(--header-muted)">3 new</span>
+            </div>
+            <ul class="notification-panel__list">
+              <li class="notification-item notification-item--unread">
+                <p class="notification-item__title">Past-due invoice — Vision (PB-2026-05-031)</p>
+                <p class="notification-item__meta">Premium billing · 12 min ago</p>
+              </li>
+              <li class="notification-item notification-item--unread">
+                <p class="notification-item__title">Online enrollment pending your approval</p>
+                <p class="notification-item__meta">4 enrollments · 2 hr ago</p>
+              </li>
+              <li class="notification-item notification-item--unread">
+                <p class="notification-item__title">Import exception — 401k deferral feed</p>
+                <p class="notification-item__meta">Data exchange · Yesterday</p>
+              </li>
+              <li class="notification-item">
+                <p class="notification-item__title">Monthly billing statement available</p>
+                <p class="notification-item__meta">Reports · Apr 26</p>
+              </li>
+            </ul>
+            <div class="notification-panel__foot">
+              <a href="#">View all activity</a>
+            </div>
+          </div>
+        </div>
+        <div class="org-profile-wrap" id="orgProfileWrap">
+          <button type="button" class="icon-btn" id="btnOrgProfile" title="Organization details" aria-expanded="false" aria-controls="orgDetailPanel" aria-haspopup="true">
+            <i class="fas fa-user" aria-hidden="true"></i>
+          </button>
+          <div class="org-detail-panel" id="orgDetailPanel" role="region" aria-label="Organization details" aria-hidden="true">
+            <div class="org-detail-panel__head">
+              <div class="org-detail-panel__avatar" aria-hidden="true"><i class="fas fa-building"></i></div>
+              <div>
+                <p class="org-detail-panel__title">Summit Sample Employers LLC</p>
+                <p class="org-detail-panel__subtitle">Employer organization · Active</p>
+              </div>
+            </div>
+            <div class="org-detail-panel__body">
+              <div class="org-detail-section">
+                <h4>Identifiers</h4>
+                <dl class="org-detail-dl">
+                  <div><dt>Employer ID</dt><dd>EMP-104821</dd></div>
+                  <div><dt>Organization ID</dt><dd>ORG-8891442</dd></div>
+                  <div><dt>Federal EIN</dt><dd>XX-XXX5612</dd></div>
+                </dl>
+              </div>
+              <div class="org-detail-section">
+                <h4>Primary address</h4>
+                <dl class="org-detail-dl">
+                  <div><dt>Street</dt><dd>1200 Commerce Parkway, Suite 400</dd></div>
+                  <div><dt>City / State / ZIP</dt><dd>Dallas, TX 75201</dd></div>
+                  <div><dt>Country</dt><dd>United States</dd></div>
+                </dl>
+              </div>
+              <div class="org-detail-section">
+                <h4>Primary contact</h4>
+                <dl class="org-detail-dl">
+                  <div><dt>Name</dt><dd>Jordan Lee</dd></div>
+                  <div><dt>Phone</dt><dd>(214) 555-0198</dd></div>
+                  <div><dt>Email</dt><dd>employer.user@company.com</dd></div>
+                </dl>
+              </div>
+              <div class="org-detail-section">
+                <h4>Program</h4>
+                <dl class="org-detail-dl">
+                  <div><dt>TPA</dt><dd>Sample TPA Services</dd></div>
+                  <div><dt>Broker</dt><dd>Northwind Benefits Group</dd></div>
+                  <div><dt>Effective</dt><dd>Jan 1, 2024 — Present</dd></div>
+                </dl>
+              </div>
+            </div>
+            <div class="org-detail-panel__foot">
+              <a href="#">Open full employer profile</a> (mockup)
+              <div class="org-detail-panel__actions">
+                <a href="#" class="org-detail-panel__logout"><i class="fas fa-sign-out-alt" aria-hidden="true"></i>Log out</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <nav class="top-nav" aria-label="Primary navigation">
+      <a class="nav-pill active" href="#" data-nav="home" aria-current="page"><i class="fas fa-home" aria-hidden="true"></i><span>Home</span></a>
+      <a class="nav-pill" href="#" data-nav="reports"><i class="fas fa-chart-line" aria-hidden="true"></i><span>Reports</span></a>
+      <a class="nav-pill" href="#" data-nav="participants"><i class="fas fa-user-friends" aria-hidden="true"></i><span>Participants</span></a>
+      <a class="nav-pill" href="#" data-nav="upload"><i class="fas fa-file-upload" aria-hidden="true"></i><span>Upload file</span></a>
+      <a class="nav-pill" href="#" data-nav="enrollment"><i class="fas fa-user-plus" aria-hidden="true"></i><span>Enrollment</span></a>
+      <a class="nav-pill" href="#" data-nav="requests"><i class="fas fa-inbox" aria-hidden="true"></i><span>Requests</span></a>
+      <a class="nav-pill" href="#" data-nav="employer"><i class="fas fa-briefcase" aria-hidden="true"></i><span>Employer</span></a>
+    </nav>
+    <div class="reports-subnav-wrap" id="reportsSubnavWrap" hidden>
+      <div class="reports-subnav" role="tablist" aria-label="Reports">
+        <button type="button" class="reports-subnav__tab is-active" role="tab" aria-selected="true" id="tab-reports-repository" data-reports-tab="repository">
+          <i class="fas fa-file-alt" aria-hidden="true"></i> Repository
+        </button>
+        <button type="button" class="reports-subnav__tab" role="tab" aria-selected="false" id="tab-reports-ondemand" data-reports-tab="ondemand">
+          <i class="fas fa-play-circle" aria-hidden="true"></i> On-Demand
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div id="view-home" class="page-view">
+    <div class="page-head">
+      <div>
+        <span class="page-eyebrow">Employer workspace</span>
+        <h1>Dashboard</h1>
+        <p class="sub">Executive overview — Consumer-Directed Healthcare, Premium Billing, imports, and reporting — April 2026</p>
+      </div>
+      <button type="button" class="widget-add" id="btnAddWidget">
+        <i class="fas fa-plus" aria-hidden="true"></i>
+        Add a widget
+        <i class="fas fa-chevron-down" style="opacity:0.6" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <!-- KPI tiles -->
+    <section class="kpi-grid" aria-label="Key metrics">
+      <div class="kpi g1">
+        <div class="kpi-top">
+          <span class="kpi-icon" aria-hidden="true"><i class="fas fa-piggy-bank"></i></span>
+          <span class="kpi-label">CDH participants</span>
+        </div>
+        <span class="kpi-value">180</span>
+        <span class="kpi-foot">HSA 98 FSA 85 HRA 81</span>
+      </div>
+      <div class="kpi g2">
+        <div class="kpi-top">
+          <span class="kpi-icon" aria-hidden="true"><i class="fas fa-file-invoice-dollar"></i></span>
+          <span class="kpi-label">PB participants</span>
+        </div>
+        <span class="kpi-value">244</span>
+        <span class="kpi-foot">Medical, dental &amp; PBP (premium billing)</span>
+      </div>
+      <div class="kpi g3">
+        <div class="kpi-top">
+          <span class="kpi-icon" aria-hidden="true"><i class="fas fa-hand-holding-usd"></i></span>
+          <span class="kpi-label">Contribution YTD</span>
+        </div>
+        <span class="kpi-value">$1,284,000.50</span>
+        <span class="kpi-foot">YTD: payroll, employer, and plan adjustments</span>
+      </div>
+      <div class="kpi g4">
+        <div class="kpi-top">
+          <span class="kpi-icon" aria-hidden="true"><i class="fas fa-notes-medical"></i></span>
+          <span class="kpi-label">Claims YTD</span>
+        </div>
+        <span class="kpi-value">$412,350.25</span>
+        <span class="kpi-foot">6 pending</span>
+      </div>
+      <div class="kpi g5">
+        <div class="kpi-top">
+          <span class="kpi-icon" aria-hidden="true"><i class="fas fa-exclamation-triangle"></i></span>
+          <span class="kpi-label">Items needing attention</span>
+        </div>
+        <span class="kpi-value">7</span>
+        <span class="kpi-foot">3 past-due</span>
+      </div>
+    </section>
+
+    <!-- Divisions, locations, unions -->
+    <section class="org-dlu-section" aria-label="Divisions, locations, and unions">
+      <div class="card" id="widget-divisions">
+        <div class="card-hd">
+          <span class="card-hd__title"><i class="fas fa-sitemap" aria-hidden="true"></i>Divisions</span>
+          <div class="widget-tools">
+            <span class="badge live">3 active</span>
+            <button type="button" class="widget-tool-btn" id="divisionsInfoBtn" aria-label="What is this widget?" title="What is this widget?"><i class="fas fa-question-circle" aria-hidden="true"></i></button>
+            <button type="button" class="widget-tool-btn" id="divisionsCloseBtn" aria-label="Close widget" title="Close widget"><i class="fas fa-times" aria-hidden="true"></i></button>
+          </div>
+        </div>
+        <div class="card-bd">
+          <dl class="dash-info-dl">
+            <div><dt>Total divisions</dt><dd>3</dd></div>
+            <div><dt>Total employees</dt><dd>244 EE</dd></div>
+          </dl>
+          <ul class="dash-multi-list" style="margin-top:14px">
+            <li>
+              <p class="dash-multi-name">CORP · Corporate</p>
+              <p class="dash-multi-meta">142 EE</p>
+            </li>
+            <li>
+              <p class="dash-multi-name">EAST · East</p>
+              <p class="dash-multi-meta">38 EE</p>
+            </li>
+            <li>
+              <p class="dash-multi-name">MID · Mid Atlantic</p>
+              <p class="dash-multi-meta">64 EE</p>
+            </li>
+          </ul>
+          <p style="margin:12px 0 0;font-size:0.8125rem"><a href="#">View division details</a></p>
+        </div>
+      </div>
+      <div class="card" id="widget-locations">
+        <div class="card-hd">
+          <span class="card-hd__title"><i class="fas fa-map-marker-alt" aria-hidden="true"></i>Locations</span>
+          <div class="widget-tools">
+            <span class="badge" style="background:var(--sage-soft);color:var(--sage-dark)">2 sites</span>
+            <button type="button" class="widget-tool-btn" id="locationsInfoBtn" aria-label="What is this widget?" title="What is this widget?"><i class="fas fa-question-circle" aria-hidden="true"></i></button>
+            <button type="button" class="widget-tool-btn" id="locationsCloseBtn" aria-label="Close widget" title="Close widget"><i class="fas fa-times" aria-hidden="true"></i></button>
+          </div>
+        </div>
+        <div class="card-bd">
+          <dl class="dash-info-dl">
+            <div><dt>Total locations</dt><dd>2</dd></div>
+            <div><dt>States covered</dt><dd>TX, IL</dd></div>
+          </dl>
+          <ul class="dash-multi-list" style="margin-top:14px">
+            <li>
+              <p class="dash-multi-name">DAL-01</p>
+              <p class="dash-multi-meta">Dallas, TX</p>
+            </li>
+            <li>
+              <p class="dash-multi-name">CHI-02</p>
+              <p class="dash-multi-meta">Chicago, IL</p>
+            </li>
+          </ul>
+          <p style="margin:12px 0 0;font-size:0.8125rem"><a href="#">View location details</a></p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd">
+          <span><i class="fas fa-handshake" aria-hidden="true"></i>Unions</span>
+          <span class="badge warn">3 CBAs current</span>
+        </div>
+        <div class="card-bd">
+          <dl class="dash-info-dl">
+            <div><dt>Union groups</dt><dd>3</dd></div>
+            <div><dt>Union-covered employees</dt><dd>276</dd></div>
+          </dl>
+          <ul class="dash-multi-list" style="margin-top:14px">
+            <li>
+              <p class="dash-multi-name">IBEW Local 742</p>
+              <p class="dash-multi-meta">Plant maintenance &amp; electrical · CBA through May 31, 2028</p>
+            </li>
+            <li>
+              <p class="dash-multi-name">Teamsters Local 91</p>
+              <p class="dash-multi-meta">Transportation unit · CBA through Dec 31, 2027</p>
+            </li>
+            <li>
+              <p class="dash-multi-name">UFCW Local 328</p>
+              <p class="dash-multi-meta">Distribution operations · CBA through Aug 31, 2029</p>
+            </li>
+          </ul>
+          <p style="margin:12px 0 0;font-size:0.8125rem"><a href="#">View all unions</a></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick links -->
+    <section class="quick-row" aria-label="Quick links">
+      <div class="card" id="widget-quick-participants">
+        <div class="card-hd blue">
+          <span>Recently viewed participants</span>
+          <div class="widget-tools">
+            <button type="button" class="widget-tool-btn" id="rvpInfoBtn" aria-label="What is this grid?" title="What is this grid?"><i class="fas fa-question-circle" aria-hidden="true"></i></button>
+            <button type="button" class="widget-tool-btn" id="rvpCloseBtn" aria-label="Close widget" title="Close widget"><i class="fas fa-times" aria-hidden="true"></i></button>
+          </div>
+        </div>
+        <div class="card-bd">
+          <table class="simple">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>System ID</th>
+                <th>Custom ID</th>
+                <th>SSN</th>
+                <th>Last viewed by</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Jordan Lee</td>
+                <td>42</td>
+                <td>EMP-77421</td>
+                <td>****4521</td>
+                <td>TPA User</td>
+              </tr>
+              <tr>
+                <td>Morgan Smith</td>
+                <td>73</td>
+                <td>EMP-88982</td>
+                <td>****3388</td>
+                <td>ER Admin</td>
+              </tr>
+              <tr>
+                <td>Avery Kim</td>
+                <td>18</td>
+                <td>CNTR-22031</td>
+                <td>****9012</td>
+                <td>Support</td>
+              </tr>
+              <tr>
+                <td>Riley Patel</td>
+                <td>91</td>
+                <td>EMP-66102</td>
+                <td>****6614</td>
+                <td>TPA User</td>
+              </tr>
+            </tbody>
+          </table>
+          <p style="margin:12px 0 0;font-size:0.85rem"><a href="#">Open participant search</a></p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd blue">
+          Recently viewed reports
+          <span class="badge" style="background:rgba(255,255,255,0.2);color:#fff">Quick</span>
+        </div>
+        <div class="card-bd">
+          <div class="link-list">
+            <a href="#">Enrollment census — Q1 2026</a>
+            <a href="#">Premium billing aging</a>
+            <a href="#">CDH contribution summary</a>
+            <a href="#">On-demand: participant listing</a>
+          </div>
+          <p style="margin:12px 0 0;font-size:0.85rem"><a href="#">Browse report repository</a></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Widget cards row 1 -->
+    <section class="widgets">
+      <div class="card w-span-4">
+        <div class="card-hd">
+          Enrollment summary
+          <span class="badge live">Live</span>
+        </div>
+        <div class="card-bd">
+          <div class="mini-stat">
+            <span class="mini-ico i1"><i class="fas fa-user-check" aria-hidden="true"></i></span>
+            <div style="flex:1">
+              <div style="font-weight:600">New enrollments (MTD)</div>
+              <div class="progress-bar"><span style="width:72%"></span></div>
+            </div>
+            <strong>52</strong>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-ico i2"><i class="fas fa-sync-alt" aria-hidden="true"></i></span>
+            <div style="flex:1">
+              <div style="font-weight:600">Re-enrollments</div>
+              <div class="progress-bar"><span style="width:45%;background:linear-gradient(90deg,#8fbcb5,#5f8575)"></span></div>
+            </div>
+            <strong>18</strong>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-ico i3"><i class="fas fa-exclamation-triangle" aria-hidden="true"></i></span>
+            <div style="flex:1">
+              <div style="font-weight:600">Pending approvals</div>
+              <div class="progress-bar"><span style="width:22%;background:linear-gradient(90deg,#e8b86d,#c49a4a)"></span></div>
+            </div>
+            <strong>5</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="card w-span-4">
+        <div class="card-hd">
+          File processing status
+          <span class="badge warn">Queue</span>
+        </div>
+        <div class="card-bd">
+          <table class="simple">
+            <tbody>
+              <tr><td>Eligibility import</td><td style="text-align:right"><strong>Completed</strong></td></tr>
+              <tr><td>Contribution file</td><td style="text-align:right;color:var(--warn)"><strong>In progress</strong></td></tr>
+              <tr><td>Census update</td><td style="text-align:right"><strong>Scheduled</strong></td></tr>
+            </tbody>
+          </table>
+          <p style="margin-top:12px;font-size:0.85rem;color:var(--text-muted)">Last successful run: Apr 26, 6:02 AM</p>
+        </div>
+      </div>
+
+      <div class="card w-span-4">
+        <div class="card-hd">
+          Premium billing summary
+          <span class="badge live">Current cycle</span>
+        </div>
+        <div class="card-bd">
+          <div class="mini-stat">
+            <span class="mini-ico i1"><i class="fas fa-file-invoice-dollar" aria-hidden="true"></i></span>
+            <div>
+              <div style="font-weight:600">Invoice total (current)</div>
+              <div style="font-size:0.8rem;color:var(--text-muted)">Due May 5</div>
+            </div>
+            <strong>$148,200</strong>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-ico i2"><i class="fas fa-user-friends" aria-hidden="true"></i></span>
+            <div>
+              <div style="font-weight:600">Billed participants</div>
+              <div style="font-size:0.8rem;color:var(--text-muted)">COBRA · Direct · Retiree</div>
+            </div>
+            <strong>156</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="card w-span-12 pb-billing-grid">
+        <div class="card-hd">
+          Premium billing — invoice grid
+          <span class="badge live">May 2026 cycle</span>
+        </div>
+        <div class="card-bd" style="padding:0">
+          <div class="table-scroll">
+            <table class="simple pb-table">
+              <thead>
+                <tr>
+                  <th scope="col">Billing type</th>
+                  <th scope="col">Coverage</th>
+                  <th scope="col">Invoice #</th>
+                  <th scope="col" class="t-num">Billed lives</th>
+                  <th scope="col" class="t-num">Premium due</th>
+                  <th scope="col" class="t-num">Received (YTD)</th>
+                  <th scope="col" class="t-num">Balance</th>
+                  <th scope="col" class="t-date">Due date</th>
+                  <th scope="col" class="t-status">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>COBRA</td>
+                  <td>Medical EPO</td>
+                  <td>PB-2026-05-001</td>
+                  <td class="t-num">42</td>
+                  <td class="t-num">$56,340.00</td>
+                  <td class="t-num">$52,100.00</td>
+                  <td class="t-num">$4,240.00</td>
+                  <td class="t-date">May 5, 2026</td>
+                  <td class="t-status"><span class="status-pill status-warn">Partial</span></td>
+                </tr>
+                <tr>
+                  <td>Direct bill</td>
+                  <td>Dental PPO</td>
+                  <td>PB-2026-05-014</td>
+                  <td class="t-num">118</td>
+                  <td class="t-num">$38,920.50</td>
+                  <td class="t-num">$38,920.50</td>
+                  <td class="t-num">$0.00</td>
+                  <td class="t-date">May 5, 2026</td>
+                  <td class="t-status"><span class="status-pill status-ok">Paid</span></td>
+                </tr>
+                <tr>
+                  <td>Retiree</td>
+                  <td>Medical + Rx</td>
+                  <td>PB-2026-05-022</td>
+                  <td class="t-num">27</td>
+                  <td class="t-num">$19,440.00</td>
+                  <td class="t-num">$14,200.00</td>
+                  <td class="t-num">$5,240.00</td>
+                  <td class="t-date">May 5, 2026</td>
+                  <td class="t-status"><span class="status-pill status-danger">Past due</span></td>
+                </tr>
+                <tr>
+                  <td>COBRA</td>
+                  <td>Dental</td>
+                  <td>PB-2026-05-003</td>
+                  <td class="t-num">15</td>
+                  <td class="t-num">$8,210.25</td>
+                  <td class="t-num">$8,210.25</td>
+                  <td class="t-num">$0.00</td>
+                  <td class="t-date">May 5, 2026</td>
+                  <td class="t-status"><span class="status-pill status-ok">Paid</span></td>
+                </tr>
+                <tr>
+                  <td>Direct bill</td>
+                  <td>Vision</td>
+                  <td>PB-2026-05-031</td>
+                  <td class="t-num">94</td>
+                  <td class="t-num">$12,884.00</td>
+                  <td class="t-num">—</td>
+                  <td class="t-num">$12,884.00</td>
+                  <td class="t-date">May 12, 2026</td>
+                  <td class="t-status"><span class="status-pill status-muted">Scheduled</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="margin:0;padding:12px 20px;font-size:0.8125rem;color:var(--text-muted);border-top:1px solid var(--border)">
+            Sample premium billing lines — ties to Premium billing summary totals above. Figures are illustrative.
+          </p>
+        </div>
+      </div>
+
+      <div class="card w-span-6" id="widget-cdh-plan-coverage">
+        <div class="card-hd">
+          <span class="card-hd__title"><i class="fas fa-user-check" aria-hidden="true"></i>Employment status</span>
+          <div class="widget-tools">
+            <button type="button" class="widget-tool-btn" id="cdhCoverageInfoBtn" aria-label="What is this widget?" title="What is this widget?"><i class="fas fa-question-circle" aria-hidden="true"></i></button>
+            <button type="button" class="widget-tool-btn" id="cdhCoverageCloseBtn" aria-label="Close widget" title="Close widget"><i class="fas fa-times" aria-hidden="true"></i></button>
+          </div>
+        </div>
+        <div class="card-bd">
+          <p class="coverage-subtitle">Employment status</p>
+          <div class="chart-wrap coverage-donut">
+            <canvas id="chartCdhDonut" aria-label="CDH account mix"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="card w-span-6" id="widget-pb-plan-coverage">
+        <div class="card-hd">
+          <span class="card-hd__title"><i class="fas fa-sync-alt" aria-hidden="true"></i>Claim Snapshot</span>
+          <div class="widget-tools">
+            <button type="button" class="widget-tool-btn" id="pbCoverageInfoBtn" aria-label="What is this widget?" title="What is this widget?"><i class="fas fa-question-circle" aria-hidden="true"></i></button>
+            <button type="button" class="widget-tool-btn" id="pbCoverageCloseBtn" aria-label="Close widget" title="Close widget"><i class="fas fa-times" aria-hidden="true"></i></button>
+          </div>
+        </div>
+        <div class="card-bd">
+          <p class="coverage-subtitle">Claim snapshot</p>
+          <div class="chart-wrap coverage-donut">
+            <canvas id="chartParticipants" aria-hidden="true"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Row: alerts + quick actions + reports -->
+    <section class="widgets">
+      <div class="card w-span-4">
+        <div class="card-hd">
+          Pending actions / alerts
+          <span class="badge action">Action</span>
+        </div>
+        <div class="card-bd">
+          <ul style="margin:0;padding-left:18px;font-size:0.88rem">
+            <li style="margin-bottom:10px">3 invoices past due — <a href="#">View invoices</a></li>
+            <li style="margin-bottom:10px">2 import exceptions require resolution</li>
+            <li>Online enrollment approvals waiting (4)</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card w-span-4">
+        <div class="card-hd">
+          Recent reports
+        </div>
+        <div class="card-bd">
+          <table class="simple">
+            <thead>
+              <tr><th>Report</th><th>Generated</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Billing statement export</td><td>Apr 25</td></tr>
+              <tr><td>FSA eligibility</td><td>Apr 24</td></tr>
+              <tr><td>COBRA notice log</td><td>Apr 23</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card w-span-4">
+        <div class="card-hd">
+          Quick actions
+        </div>
+        <div class="card-bd">
+          <div class="quick-actions">
+            <button type="button" class="qa-btn"><i class="fas fa-chart-pie" aria-hidden="true"></i> CDH dashboard</button>
+            <button type="button" class="qa-btn"><i class="fas fa-file-invoice" aria-hidden="true"></i> Premium billing</button>
+            <button type="button" class="qa-btn"><i class="fas fa-user-plus" aria-hidden="true"></i> Add participant</button>
+            <button type="button" class="qa-btn"><i class="fas fa-download" aria-hidden="true"></i> Download reports</button>
+            <button type="button" class="qa-btn"><i class="fas fa-exchange-alt" aria-hidden="true"></i> Submit contribution</button>
+            <button type="button" class="qa-btn"><i class="fas fa-file-alt" aria-hidden="true"></i> View invoices</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <h2 class="section-title">Graphs &amp; analytics</h2>
+    <section class="chart-row">
+      <div class="card">
+        <div class="card-hd">Enrollment trend</div>
+        <div class="card-bd">
+          <div class="chart-wrap tall">
+            <canvas id="chartEnrollmentTrend"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd">Premium billing summary</div>
+        <div class="card-bd">
+          <div class="chart-wrap tall">
+            <canvas id="chartPbSummary"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chart-row">
+      <div class="card">
+        <div class="card-hd">File upload processing metrics</div>
+        <div class="card-bd">
+          <div class="chart-wrap">
+            <canvas id="chartFileMetrics"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd">Participant activity trends</div>
+        <div class="card-bd">
+          <div class="chart-wrap">
+            <canvas id="chartActivity"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd">On-demand reporting usage</div>
+        <div class="card-bd">
+          <div class="chart-wrap">
+            <canvas id="chartOnDemand"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <h2 class="section-title">Additional dashboard sections</h2>
+    <section class="widgets">
+      <div class="card w-span-6">
+        <div class="card-hd">
+          Executive summary
+        </div>
+        <div class="card-bd">
+          <p style="margin:0 0 12px;font-size:0.9rem;color:var(--text-muted)">
+            Enrollment is up month-over-month; premium billing collections are on track. Address past-due invoices and import exceptions to clear the attention queue.
+          </p>
+          <div class="chart-wrap" style="height:180px">
+            <canvas id="chartExecutive"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="card w-span-6">
+        <div class="card-hd">
+          Imports &amp; exceptions
+          <span class="badge warn">Review</span>
+        </div>
+        <div class="card-bd">
+          <table class="simple">
+            <thead>
+              <tr><th>Source</th><th>Status</th><th>Rows</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>401k deferral feed</td><td><span style="color:var(--danger)">Exception</span></td><td>12</td></tr>
+              <tr><td>Census delta</td><td>Success</td><td>840</td></tr>
+              <tr><td>Contribution ACH</td><td>Warning</td><td>3</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card w-span-4">
+        <div class="card-hd">Reports repository snapshot</div>
+        <div class="card-bd">
+          <p style="margin:0;font-size:0.88rem"><strong>128</strong> saved reports · <strong>14</strong> folders · last sync Apr 26</p>
+          <p style="margin:12px 0 0"><a href="#">Open repository</a></p>
+        </div>
+      </div>
+
+      <div class="card w-span-4">
+        <div class="card-hd">Participant overview</div>
+        <div class="card-bd">
+          <table class="simple">
+            <tbody>
+              <tr><td>Active</td><td style="text-align:right"><strong>1,247</strong></td></tr>
+              <tr><td>COBRA / direct bill</td><td style="text-align:right"><strong>156</strong></td></tr>
+              <tr><td>New (90d)</td><td style="text-align:right"><strong>114</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card w-span-4">
+        <div class="card-hd">
+          Tasks requiring attention
+        </div>
+        <div class="card-bd">
+          <div class="timeline">
+            <div class="tl-item done">
+              <div class="tl-title">Approve online enrollments</div>
+              <div class="tl-meta">4 pending · SLA: 2 business days</div>
+            </div>
+            <div class="tl-item warn">
+              <div class="tl-title">FSA grace period ends</div>
+              <div class="tl-meta">Apr 30 · Communicate to eligible participants</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-title">Monthly billing close</div>
+              <div class="tl-meta">May 5 · Invoice generation</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card w-span-12">
+        <div class="card-hd">
+          Compliance / notifications panel
+          <span class="badge live">Healthy</span>
+        </div>
+        <div class="card-bd" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
+          <div>
+            <div style="font-weight:600;margin-bottom:6px">ACA / notices</div>
+            <div style="font-size:0.85rem;color:var(--text-muted)">COBRA initial notices — current through Apr 2026.</div>
+          </div>
+          <div>
+            <div style="font-weight:600;margin-bottom:6px">SPD / plan docs</div>
+            <div style="font-size:0.85rem;color:var(--text-muted)">No outstanding acknowledgments.</div>
+          </div>
+          <div>
+            <div style="font-weight:600;margin-bottom:6px">Privacy &amp; security</div>
+            <div style="font-size:0.85rem;color:var(--text-muted)">Last role review: Mar 15, 2026.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+    </div>
+
+    <div id="view-reports" class="page-view" hidden>
+      <div id="reports-panel-repository">
+        <div class="page-head">
+          <div>
+            <span class="page-eyebrow">Reports</span>
+            <h1>Report Repository</h1>
+            <p class="sub">Stored report files for your organization (sample data).</p>
+          </div>
+        </div>
+        <section class="card" aria-labelledby="repo-files-heading">
+          <div class="card-hd" id="repo-files-heading">Repository files</div>
+          <div class="card-bd" style="padding:0">
+            <div class="table-scroll">
+              <table class="simple reports-repo-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col">Type</th>
+                    <th scope="col">Uploaded</th>
+                    <th scope="col">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>April_2026_834_ack.pdf</td>
+                    <td>Acknowledgment</td>
+                    <td>2026-04-22</td>
+                    <td><button type="button" disabled title="Sample only">Download (disabled)</button></td>
+                  </tr>
+                  <tr>
+                    <td>Q1_2026_enrollment_xlsx.xlsx</td>
+                    <td>On-demand export</td>
+                    <td>2026-04-18</td>
+                    <td><button type="button" disabled title="Sample only">Download (disabled)</button></td>
+                  </tr>
+                  <tr>
+                    <td>PB_statement_May2026.pdf</td>
+                    <td>Billing</td>
+                    <td>2026-04-26</td>
+                    <td><button type="button" disabled title="Sample only">Download (disabled)</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div id="reports-panel-ondemand" hidden>
+        <div class="page-head">
+          <div>
+            <span class="page-eyebrow">Reports</span>
+            <h1>On Demand Reporting</h1>
+            <p class="sub">Search and run pre-configured reports. This screen uses sample data only.</p>
+          </div>
+        </div>
+        <label class="search-pill" style="display:flex;max-width:100%;margin-bottom:22px;width:100%;box-sizing:border-box" aria-label="Search reports">
+          <i class="fas fa-search" aria-hidden="true"></i>
+          <input type="search" placeholder="Search reports" autocomplete="off" />
+        </label>
+        <div class="ondemand-grid">
+          <div class="card ondemand-card">
+            <div class="card-hd">Participant census (employer scope)</div>
+            <div class="card-bd">
+              <p style="margin:0;font-size:0.875rem;color:var(--text-muted)">Demographics, plans, and status</p>
+              <div class="ondemand-actions">
+                <button type="button" class="qa-btn" style="width:100%">Run (sample)</button>
+              </div>
+            </div>
+          </div>
+          <div class="card ondemand-card">
+            <div class="card-hd">Contribution file validation summary</div>
+            <div class="card-bd">
+              <p style="margin:0;font-size:0.875rem;color:var(--text-muted)">Last 30 days</p>
+              <div class="ondemand-actions">
+                <button type="button" class="qa-btn" style="width:100%">Run (sample)</button>
+              </div>
+            </div>
+          </div>
+          <div class="card ondemand-card">
+            <div class="card-hd">Premium billing snapshot</div>
+            <div class="card-bd">
+              <p style="margin:0;font-size:0.875rem;color:var(--text-muted)">Current period</p>
+              <div class="ondemand-actions">
+                <button type="button" class="qa-btn" style="width:100%">Run (sample)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="view-participants" class="page-view" hidden>
+      <div class="page-head">
+        <div>
+          <span class="page-eyebrow">Employer workspace</span>
+          <h1>Participants</h1>
+          <p class="sub">Search, grid, and profile details. Sample data only.</p>
+        </div>
+      </div>
+      <div class="participants-toolbar">
+        <label class="sr-only" for="participantDivisionFilter">Filter by division</label>
+        <select id="participantDivisionFilter" class="participants-toolbar__select" aria-label="Filter by division">
+          <option value="">Filter by division (all)</option>
+          <option value="mfg">MFG</option>
+          <option value="sls">SLS</option>
+          <option value="hq">HQ</option>
+        </select>
+        <label class="search-pill participants-toolbar__search" aria-label="Participant search">
+          <i class="fas fa-search" aria-hidden="true"></i>
+          <input type="search" placeholder="Participant search" autocomplete="off" />
+        </label>
+      </div>
+      <section class="card" aria-labelledby="participants-grid-heading">
+        <div class="card-hd"><span id="participants-grid-heading">Participants</span></div>
+        <div class="card-bd" style="padding:0">
+          <div class="table-scroll">
+            <table class="simple participants-grid-table">
+              <thead>
+                <tr>
+                  <th scope="col">Name</th>
+                  <th scope="col">ID / SSN (masked)</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Divisions</th>
+                  <th scope="col">Hire date</th>
+                  <th scope="col">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Jordan Lee</td>
+                  <td>****4521</td>
+                  <td>Active</td>
+                  <td>MFG</td>
+                  <td>2019-03-11</td>
+                  <td><a href="#">Show details</a></td>
+                </tr>
+                <tr>
+                  <td>Morgan Smith</td>
+                  <td>****3388</td>
+                  <td>Active</td>
+                  <td>SLS</td>
+                  <td>2021-03-22</td>
+                  <td><a href="#">Show details</a></td>
+                </tr>
+                <tr>
+                  <td>Avery Kim</td>
+                  <td>****9012</td>
+                  <td>COBRA</td>
+                  <td>HQ</td>
+                  <td>2016-11-01</td>
+                  <td><a href="#">Show details</a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div id="view-other" class="page-view" hidden>
+      <div class="page-head">
+        <div>
+          <span class="page-eyebrow">Employer workspace</span>
+          <h1 id="view-other-title">Upload file</h1>
+          <p class="sub" id="view-other-desc">Sample navigation — this screen is not fully modeled in the mockup.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-modal" id="rvpInfoModal" hidden>
+      <div class="info-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="rvpInfoTitle">
+        <div class="info-modal__head">
+          <span id="rvpInfoTitle">Recently Viewed Participants</span>
+          <button type="button" class="info-modal__close" id="rvpInfoCloseX" aria-label="Close">×</button>
+        </div>
+        <div class="info-modal__body">
+          Participants you opened recently so you can jump back without searching again.
+          Columns include display name, system ID, custom ID, masked identifier, and last viewed by.
+        </div>
+        <div class="info-modal__foot">
+          <button type="button" class="info-modal__btn" id="rvpInfoCloseBtn">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-modal" id="divisionsInfoModal" hidden>
+      <div class="info-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="divisionsInfoTitle">
+        <div class="info-modal__head">
+          <span id="divisionsInfoTitle">Divisions</span>
+          <button type="button" class="info-modal__close" id="divisionsInfoCloseX" aria-label="Close">×</button>
+        </div>
+        <div class="info-modal__body">
+          Your employer divisions with codes, labels, and approximate eligible-employee counts.
+          Use this for a quick sense of how enrollment is distributed across org units.
+        </div>
+        <div class="info-modal__foot">
+          <button type="button" class="info-modal__btn" id="divisionsInfoCloseBtn">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-modal" id="locationsInfoModal" hidden>
+      <div class="info-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="locationsInfoTitle">
+        <div class="info-modal__head">
+          <span id="locationsInfoTitle">Locations</span>
+          <button type="button" class="info-modal__close" id="locationsInfoCloseX" aria-label="Close">×</button>
+        </div>
+        <div class="info-modal__body">
+          Physical or logical sites linked to the employer account (codes and city/state).
+          Helpful for eligibility and reporting by location.
+        </div>
+        <div class="info-modal__foot">
+          <button type="button" class="info-modal__btn" id="locationsInfoCloseBtn">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-modal" id="cdhCoverageInfoModal" hidden>
+      <div class="info-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="cdhCoverageInfoTitle">
+        <div class="info-modal__head">
+          <span id="cdhCoverageInfoTitle">Employment status</span>
+          <button type="button" class="info-modal__close" id="cdhCoverageInfoCloseX" aria-label="Close">×</button>
+        </div>
+        <div class="info-modal__body">
+          Employment mix across Active, COBRA, and Leave statuses with counts and percentages.
+          Use this for a quick snapshot of current workforce status distribution.
+        </div>
+        <div class="info-modal__foot">
+          <button type="button" class="info-modal__btn" id="cdhCoverageInfoCloseBtn">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-modal" id="pbCoverageInfoModal" hidden>
+      <div class="info-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="pbCoverageInfoTitle">
+        <div class="info-modal__head">
+          <span id="pbCoverageInfoTitle">Claim Snapshot</span>
+          <button type="button" class="info-modal__close" id="pbCoverageInfoCloseX" aria-label="Close">×</button>
+        </div>
+        <div class="info-modal__body">
+          Claim status breakdown for Submitted, Paid, and Pending claims with count and share.
+          This helps monitor claim processing progress at a glance.
+        </div>
+        <div class="info-modal__foot">
+          <button type="button" class="info-modal__btn" id="pbCoverageInfoCloseBtn">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-modal" id="genericWidgetInfoModal" hidden>
+      <div class="info-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="genericWidgetInfoTitle">
+        <div class="info-modal__head">
+          <span id="genericWidgetInfoTitle">Widget details</span>
+          <button type="button" class="info-modal__close" id="genericWidgetInfoCloseX" aria-label="Close">×</button>
+        </div>
+        <div class="info-modal__body" id="genericWidgetInfoBody">
+          This widget shows summary information for quick review and drill-down actions.
+        </div>
+        <div class="info-modal__foot">
+          <button type="button" class="info-modal__btn" id="genericWidgetInfoCloseBtn">Close</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="mock-foot">
+    Sample dashboard mockup — figures and charts are illustrative.
+  </footer>
+
+  <script>
+    (function () {
+      var doc = document;
+      var btn = doc.getElementById("btnAddWidget");
+      if (btn) {
+        btn.addEventListener("click", function () {
+          alert("Mockup: “Add a widget” would open a picker (e.g. Enrollment Summary, File Status, Custom report).");
+        });
+      }
+
+      var notificationWrap = doc.getElementById("notificationWrap");
+      var btnNotifications = doc.getElementById("btnNotifications");
+      var notificationPanel = doc.getElementById("notificationPanel");
+      var orgProfileWrap = doc.getElementById("orgProfileWrap");
+      var btnOrgProfile = doc.getElementById("btnOrgProfile");
+      var orgDetailPanel = doc.getElementById("orgDetailPanel");
+
+      function setNotificationsOpen(open) {
+        if (!notificationWrap || !btnNotifications || !notificationPanel) {
+          return;
+        }
+
+        notificationWrap.classList.toggle("is-open", open);
+        btnNotifications.setAttribute("aria-expanded", open ? "true" : "false");
+        notificationPanel.setAttribute("aria-hidden", open ? "false" : "true");
+      }
+
+      function setOrgProfileOpen(open) {
+        if (!orgProfileWrap || !btnOrgProfile || !orgDetailPanel) {
+          return;
+        }
+
+        orgProfileWrap.classList.toggle("is-open", open);
+        btnOrgProfile.setAttribute("aria-expanded", open ? "true" : "false");
+        orgDetailPanel.setAttribute("aria-hidden", open ? "false" : "true");
+      }
+
+      function closeAllHeaderMenus() {
+        setNotificationsOpen(false);
+        setOrgProfileOpen(false);
+      }
+
+      (function initWidgetInfoAndClose() {
+        var openInfoModals = [];
+        var genericModal = doc.getElementById("genericWidgetInfoModal");
+        var genericTitle = doc.getElementById("genericWidgetInfoTitle");
+        var genericBody = doc.getElementById("genericWidgetInfoBody");
+        var genericCloseX = doc.getElementById("genericWidgetInfoCloseX");
+        var genericCloseBtn = doc.getElementById("genericWidgetInfoCloseBtn");
+
+        function pushOpenModal(modal) {
+          if (!modal) {
+            return;
+          }
+
+          openInfoModals.push(modal);
+        }
+
+        function bindWidget(config) {
+          var widget = doc.getElementById(config.widgetId);
+          var infoBtn = doc.getElementById(config.infoBtnId);
+          var closeBtn = doc.getElementById(config.closeBtnId);
+          var infoModal = doc.getElementById(config.modalId);
+          var infoCloseX = doc.getElementById(config.modalCloseXId);
+          var infoCloseBtn = doc.getElementById(config.modalCloseBtnId);
+
+          function setInfoOpen(open) {
+            if (!infoModal) {
+              return;
+            }
+
+            infoModal.hidden = !open;
+            if (open) {
+              pushOpenModal(infoModal);
+            }
+          }
+
+          if (infoBtn) {
+            infoBtn.addEventListener("click", function (e) {
+              e.preventDefault();
+              e.stopPropagation();
+              setInfoOpen(true);
+            });
+          }
+
+          if (closeBtn && widget) {
+            closeBtn.addEventListener("click", function (e) {
+              e.preventDefault();
+              e.stopPropagation();
+              widget.hidden = true;
+            });
+          }
+
+          if (infoCloseX) {
+            infoCloseX.addEventListener("click", function () {
+              setInfoOpen(false);
+            });
+          }
+
+          if (infoCloseBtn) {
+            infoCloseBtn.addEventListener("click", function () {
+              setInfoOpen(false);
+            });
+          }
+
+          if (infoModal) {
+            infoModal.addEventListener("click", function (e) {
+              if (e.target === infoModal) {
+                setInfoOpen(false);
+              }
+            });
+          }
+        }
+
+        bindWidget({
+          widgetId: "widget-quick-participants",
+          infoBtnId: "rvpInfoBtn",
+          closeBtnId: "rvpCloseBtn",
+          modalId: "rvpInfoModal",
+          modalCloseXId: "rvpInfoCloseX",
+          modalCloseBtnId: "rvpInfoCloseBtn",
+        });
+
+        bindWidget({
+          widgetId: "widget-divisions",
+          infoBtnId: "divisionsInfoBtn",
+          closeBtnId: "divisionsCloseBtn",
+          modalId: "divisionsInfoModal",
+          modalCloseXId: "divisionsInfoCloseX",
+          modalCloseBtnId: "divisionsInfoCloseBtn",
+        });
+
+        bindWidget({
+          widgetId: "widget-locations",
+          infoBtnId: "locationsInfoBtn",
+          closeBtnId: "locationsCloseBtn",
+          modalId: "locationsInfoModal",
+          modalCloseXId: "locationsInfoCloseX",
+          modalCloseBtnId: "locationsInfoCloseBtn",
+        });
+
+        bindWidget({
+          widgetId: "widget-cdh-plan-coverage",
+          infoBtnId: "cdhCoverageInfoBtn",
+          closeBtnId: "cdhCoverageCloseBtn",
+          modalId: "cdhCoverageInfoModal",
+          modalCloseXId: "cdhCoverageInfoCloseX",
+          modalCloseBtnId: "cdhCoverageInfoCloseBtn",
+        });
+
+        bindWidget({
+          widgetId: "widget-pb-plan-coverage",
+          infoBtnId: "pbCoverageInfoBtn",
+          closeBtnId: "pbCoverageCloseBtn",
+          modalId: "pbCoverageInfoModal",
+          modalCloseXId: "pbCoverageInfoCloseX",
+          modalCloseBtnId: "pbCoverageInfoCloseBtn",
+        });
+
+        function getWidgetTitleFromHeader(headEl) {
+          if (!headEl) {
+            return "Widget";
+          }
+
+          var titleEl = headEl.querySelector(".card-hd__title");
+          var text = titleEl ? titleEl.textContent : headEl.textContent;
+          text = (text || "").replace(/\s+/g, " ").trim();
+          return text || "Widget";
+        }
+
+        function openGenericInfoForTitle(title) {
+          if (!genericModal) {
+            return;
+          }
+
+          if (genericTitle) {
+            genericTitle.textContent = title;
+          }
+
+          if (genericBody) {
+            genericBody.textContent =
+              title + " widget provides summary dashboard information and quick context for this section.";
+          }
+
+          genericModal.hidden = false;
+          pushOpenModal(genericModal);
+        }
+
+        if (genericCloseX) {
+          genericCloseX.addEventListener("click", function () {
+            if (genericModal) {
+              genericModal.hidden = true;
+            }
+          });
+        }
+
+        if (genericCloseBtn) {
+          genericCloseBtn.addEventListener("click", function () {
+            if (genericModal) {
+              genericModal.hidden = true;
+            }
+          });
+        }
+
+        if (genericModal) {
+          genericModal.addEventListener("click", function (e) {
+            if (e.target === genericModal) {
+              genericModal.hidden = true;
+            }
+          });
+        }
+
+        var headers = doc.querySelectorAll(".card .card-hd");
+        for (var h = 0; h < headers.length; h++) {
+          var header = headers[h];
+          if (header.querySelector(".widget-tools")) {
+            continue;
+          }
+
+          var tools = doc.createElement("div");
+          tools.className = "widget-tools";
+
+          var infoBtn = doc.createElement("button");
+          infoBtn.type = "button";
+          infoBtn.className = "widget-tool-btn";
+          infoBtn.setAttribute("aria-label", "What is this widget?");
+          infoBtn.setAttribute("title", "What is this widget?");
+          infoBtn.innerHTML = '<i class="fas fa-question-circle" aria-hidden="true"></i>';
+
+          var closeBtn = doc.createElement("button");
+          closeBtn.type = "button";
+          closeBtn.className = "widget-tool-btn";
+          closeBtn.setAttribute("aria-label", "Close widget");
+          closeBtn.setAttribute("title", "Close widget");
+          closeBtn.innerHTML = '<i class="fas fa-times" aria-hidden="true"></i>';
+
+          tools.appendChild(infoBtn);
+          tools.appendChild(closeBtn);
+          header.appendChild(tools);
+
+          (function (headRef, infoRef, closeRef) {
+            infoRef.addEventListener("click", function (e) {
+              e.preventDefault();
+              e.stopPropagation();
+              openGenericInfoForTitle(getWidgetTitleFromHeader(headRef));
+            });
+
+            closeRef.addEventListener("click", function (e) {
+              e.preventDefault();
+              e.stopPropagation();
+              var card = headRef.closest(".card");
+              if (card) {
+                card.hidden = true;
+              }
+            });
+          })(header, infoBtn, closeBtn);
+        }
+
+        var kpis = doc.querySelectorAll(".kpi");
+        for (var k = 0; k < kpis.length; k++) {
+          var kpi = kpis[k];
+          if (kpi.querySelector(".kpi-close-btn")) {
+            continue;
+          }
+
+          var kpiCloseBtn = doc.createElement("button");
+          kpiCloseBtn.type = "button";
+          kpiCloseBtn.className = "widget-tool-btn kpi-close-btn";
+          kpiCloseBtn.setAttribute("aria-label", "Close widget");
+          kpiCloseBtn.setAttribute("title", "Close widget");
+          kpiCloseBtn.innerHTML = '<i class="fas fa-times" aria-hidden="true"></i>';
+          kpi.appendChild(kpiCloseBtn);
+
+          (function (kpiRef, btnRef) {
+            btnRef.addEventListener("click", function (e) {
+              e.preventDefault();
+              e.stopPropagation();
+              kpiRef.hidden = true;
+            });
+          })(kpi, kpiCloseBtn);
+        }
+
+        doc.addEventListener("keydown", function (e) {
+          if (e.key === "Escape") {
+            var modal;
+            while ((modal = openInfoModals.pop())) {
+              modal.hidden = true;
+            }
+          }
+        });
+      })();
+
+      if (notificationWrap && btnNotifications && notificationPanel) {
+        setNotificationsOpen(false);
+
+        btnNotifications.addEventListener("click", function (e) {
+          e.stopPropagation();
+          var willOpen = !notificationWrap.classList.contains("is-open");
+          if (willOpen) {
+            setOrgProfileOpen(false);
+          }
+
+          setNotificationsOpen(willOpen);
+        });
+
+        notificationPanel.addEventListener("click", function (e) {
+          e.stopPropagation();
+        });
+      }
+
+      if (orgProfileWrap && btnOrgProfile && orgDetailPanel) {
+        setOrgProfileOpen(false);
+
+        btnOrgProfile.addEventListener("click", function (e) {
+          e.stopPropagation();
+          var willOpen = !orgProfileWrap.classList.contains("is-open");
+          if (willOpen) {
+            setNotificationsOpen(false);
+          }
+
+          setOrgProfileOpen(willOpen);
+        });
+
+        orgDetailPanel.addEventListener("click", function (e) {
+          e.stopPropagation();
+        });
+      }
+
+      doc.addEventListener("click", function () {
+        closeAllHeaderMenus();
+      });
+
+      doc.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+          closeAllHeaderMenus();
+        }
+      });
+
+      /* Primary nav → views (Home, Reports + sub-tabs, placeholders) */
+      (function initPrimaryNavViews() {
+        var primaryNav = doc.querySelector(".top-nav");
+        var viewHome = doc.getElementById("view-home");
+        var viewReports = doc.getElementById("view-reports");
+        var viewParticipants = doc.getElementById("view-participants");
+        var viewOther = doc.getElementById("view-other");
+        var subWrap = doc.getElementById("reportsSubnavWrap");
+        var panelRepo = doc.getElementById("reports-panel-repository");
+        var panelOd = doc.getElementById("reports-panel-ondemand");
+        var tabRepo = doc.getElementById("tab-reports-repository");
+        var tabOd = doc.getElementById("tab-reports-ondemand");
+        var titleOther = doc.getElementById("view-other-title");
+
+        function setReportsTab(which) {
+          var isRepo = which === "repository";
+          if (panelRepo) {
+            panelRepo.hidden = !isRepo;
+          }
+
+          if (panelOd) {
+            panelOd.hidden = isRepo;
+          }
+
+          if (tabRepo) {
+            tabRepo.classList.toggle("is-active", isRepo);
+            tabRepo.setAttribute("aria-selected", isRepo ? "true" : "false");
+          }
+
+          if (tabOd) {
+            tabOd.classList.toggle("is-active", !isRepo);
+            tabOd.setAttribute("aria-selected", !isRepo ? "true" : "false");
+          }
+        }
+
+        function showView(nav) {
+          var isHome = nav === "home";
+          var isReports = nav === "reports";
+          var isParticipants = nav === "participants";
+          var isOther =
+            nav === "upload" || nav === "enrollment" || nav === "requests" || nav === "employer";
+
+          if (viewHome) {
+            viewHome.hidden = !isHome;
+          }
+
+          if (viewReports) {
+            viewReports.hidden = !isReports;
+          }
+
+          if (viewParticipants) {
+            viewParticipants.hidden = !isParticipants;
+          }
+
+          if (viewOther) {
+            viewOther.hidden = !isOther;
+          }
+
+          if (subWrap) {
+            subWrap.hidden = !isReports;
+          }
+
+          if (isReports) {
+            setReportsTab("repository");
+          }
+
+          var titles = {
+            upload: "Upload file",
+            enrollment: "Enrollment",
+            requests: "Requests",
+            employer: "Employer",
+          };
+
+          if (titleOther && titles[nav]) {
+            titleOther.textContent = titles[nav];
+          }
+        }
+
+        if (primaryNav && viewHome && viewReports && viewParticipants && viewOther) {
+          primaryNav.addEventListener("click", function (e) {
+            var link = e.target.closest ? e.target.closest("a.nav-pill") : null;
+            if (!link || !primaryNav.contains(link)) {
+              return;
+            }
+
+            e.preventDefault();
+
+            var nav = link.getAttribute("data-nav") || "home";
+            var pills = primaryNav.querySelectorAll("a.nav-pill");
+            var i;
+
+            for (i = 0; i < pills.length; i++) {
+              pills[i].classList.remove("active");
+              pills[i].removeAttribute("aria-current");
+            }
+
+            link.classList.add("active");
+            link.setAttribute("aria-current", "page");
+            showView(nav);
+          });
+        }
+
+        if (tabRepo) {
+          tabRepo.addEventListener("click", function () {
+            setReportsTab("repository");
+          });
+        }
+
+        if (tabOd) {
+          tabOd.addEventListener("click", function () {
+            setReportsTab("ondemand");
+          });
+        }
+      })();
+
+      Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+      Chart.defaults.font.size = 12;
+      Chart.defaults.color = "#78716c";
+
+      function coverageDonutColors() {
+        return ["#2f6fb0", "#5e95ca", "#84b2dd"];
+      }
+
+      var el = doc.getElementById("chartCdhDonut");
+      if (el) {
+        new Chart(el, {
+          type: "doughnut",
+          data: {
+            labels: ["Active", "COBRA", "Leave"],
+            datasets: [{
+              data: [228, 9, 7],
+              backgroundColor: coverageDonutColors(),
+              borderWidth: 0,
+            }],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: "right" },
+            },
+            cutout: "58%",
+          },
+        });
+      }
+
+      el = doc.getElementById("chartParticipants");
+      if (el) {
+        new Chart(el, {
+          type: "doughnut",
+          data: {
+            labels: ["Submitted", "Paid", "Pending"],
+            datasets: [{
+              data: [42, 36, 6],
+              backgroundColor: ["#2f6fb0", "#5e95ca", "#84b2dd"],
+              borderWidth: 0,
+            }],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: "right" } },
+            cutout: "58%",
+          },
+        });
+      }
+
+      el = doc.getElementById("chartEnrollmentTrend");
+      if (el) {
+        new Chart(el, {
+          type: "line",
+          data: {
+            labels: ["Nov", "Dec", "Jan", "Feb", "Mar", "Apr"],
+            datasets: [
+              {
+                label: "New enrollments",
+                data: [38, 42, 45, 48, 50, 52],
+                borderColor: "#5f8575",
+                backgroundColor: "rgba(95, 133, 117, 0.12)",
+                fill: true,
+                tension: 0.35,
+              },
+              {
+                label: "Terminations",
+                data: [22, 18, 16, 15, 14, 14],
+                borderColor: "#94a3b8",
+                backgroundColor: "transparent",
+                tension: 0.35,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: "index", intersect: false },
+            plugins: { legend: { position: "top" } },
+            scales: {
+              y: { beginAtZero: true, grid: { color: "#f1f5f9" } },
+              x: { grid: { display: false } },
+            },
+          },
+        });
+      }
+
+      el = doc.getElementById("chartPbSummary");
+      if (el) {
+        new Chart(el, {
+          type: "bar",
+          data: {
+            labels: ["Medical", "Dental", "Vision", "COBRA", "Other"],
+            datasets: [
+              {
+                label: "Billed $ (thousands)",
+                data: [82, 31, 12, 18, 5],
+                backgroundColor: "#5f8575",
+                borderRadius: 6,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            indexAxis: "y",
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { beginAtZero: true, grid: { color: "#f1f5f9" } },
+              y: { grid: { display: false } },
+            },
+          },
+        });
+      }
+
+      el = doc.getElementById("chartFileMetrics");
+      if (el) {
+        new Chart(el, {
+          type: "line",
+          data: {
+            labels: ["Mon", "Tue", "Wed", "Thu", "Fri"],
+            datasets: [{
+              label: "Files processed",
+              data: [12, 9, 14, 11, 10],
+              borderColor: "#5f8575",
+              backgroundColor: "rgba(95, 133, 117, 0.15)",
+              fill: true,
+              tension: 0.3,
+            }],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true },
+            },
+          },
+        });
+      }
+
+      el = doc.getElementById("chartActivity");
+      if (el) {
+        new Chart(el, {
+          type: "line",
+          data: {
+            labels: ["W1", "W2", "W3", "W4"],
+            datasets: [
+              {
+                label: "Portal sessions",
+                data: [420, 510, 480, 560],
+                borderColor: "#5f8575",
+                tension: 0.35,
+              },
+              {
+                label: "Self-service changes",
+                data: [120, 132, 128, 145],
+                borderColor: "#e8b86d",
+                tension: 0.35,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { beginAtZero: true },
+            },
+          },
+        });
+      }
+
+      el = doc.getElementById("chartOnDemand");
+      if (el) {
+        new Chart(el, {
+          type: "bar",
+          data: {
+            labels: ["Enrollment", "Billing", "Census", "Custom"],
+            datasets: [{
+              label: "Runs (30d)",
+              data: [64, 38, 22, 15],
+              backgroundColor: ["#5f8575", "#7faf9a", "#8fbcb5", "#a8c9bf"],
+              borderRadius: 8,
+            }],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true },
+            },
+          },
+        });
+      }
+
+      el = doc.getElementById("chartExecutive");
+      if (el) {
+        new Chart(el, {
+          type: "bar",
+          data: {
+            labels: ["Enrollment", "Billing", "Claims", "Imports"],
+            datasets: [{
+              label: "Health score (mock)",
+              data: [88, 82, 90, 74],
+              backgroundColor: "#a8c9bf",
+              borderRadius: 6,
+            }],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { max: 100, beginAtZero: true },
+            },
+          },
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
